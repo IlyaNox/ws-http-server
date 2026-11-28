@@ -1,5 +1,4 @@
 #pragma once
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -37,5 +36,5 @@ class Store {
  private:
   mutable std::shared_mutex mutex_;
   std::map<std::uint64_t, Item> items_;
-  std::atomic<std::uint64_t> next_id_{1};
+  std::uint64_t next_id_ = 1;
 };
