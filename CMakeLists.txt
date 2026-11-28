@@ -39,7 +39,7 @@ target_include_directories(api PUBLIC ${PROJECT_SOURCE_DIR}/src)
 target_compile_options(api PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(api PUBLIC http store nlohmann_json::nlohmann_json)
 
-add_executable(server src/main.cpp)
+add_executable(server src/main.cpp src/net/server.cpp)
 target_compile_options(server PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(server PRIVATE api http store Threads::Threads)
 
