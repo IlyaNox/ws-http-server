@@ -26,3 +26,8 @@ add_executable(router_tests router_test.cpp)
 target_compile_options(router_tests PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(router_tests PRIVATE api GTest::gtest_main)
 gtest_discover_tests(router_tests)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME http_integration COMMAND ${Python3_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/integration.py $<TARGET_FILE:server> --clients 48 --iterations 20)
+set_tests_properties(http_integration PROPERTIES TIMEOUT 45)
