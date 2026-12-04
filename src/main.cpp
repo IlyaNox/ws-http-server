@@ -1,43 +1,32 @@
-// Неделя 1: "hello world" с разбором аргументов.
-#include <cstdlib>
-#include <iostream>
+#include <algorithm>
+#include <charconv>
+#include <cstdio>
+#include <exception>
 #include <string_view>
 #include <thread>
 
-namespace {
-
-struct Config {
-  int port = 8080;
-  unsigned threads = std::thread::hardware_concurrency();
-};
-
-bool parse_args(int argc, char** argv, Config& cfg) {
-  for (int i = 1; i < argc; ++i) {
-    std::string_view arg = argv[i];
-    if ((arg == "--port" || arg == "--threads") && i + 1 < argc) {
-      long v = std::strtol(argv[++i], nullptr, 10);
-      if (v <= 0 || v > 65535) return false;
-      if (arg == "--port")
-        cfg.port = static_cast<int>(v);
-      else
-        cfg.threads = static_cast<unsigned>(v);
-    } else {
-      return false;
-    }
-  }
-  if (cfg.threads == 0) cfg.threads = 1;
-  return true;
-}
-
-}  // namespace
+#include "net/server.hpp"
 
 int main(int argc, char** argv) {
-  Config cfg;
-  if (!parse_args(argc, argv, cfg)) {
-    std::cerr << "usage: " << argv[0] << " --port <1-65535> --threads <N>\n";
+  unsigned port = 8080, threads = std::max(1u, std::thread::hardware_concurrency());
+  for (int i = 1; i < argc; ++i) {
+    std::string_view flag = argv[i];
+    unsigned value = 0;
+    if ((flag == "--port" || flag == "--threads") && ++i < argc) {
+      std::string_view arg = argv[i];
+      auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), value);
+      if (ec == std::errc{} && end == arg.data() + arg.size() && value && value <= 65535) {
+        (flag == "--port" ? port : threads) = value;
+        continue;
+      }
+    }
+    std::fprintf(stderr, "usage: %s --port <1-65535> --threads <1-65535>\n", argv[0]);
     return 1;
   }
-  std::cout << "ws-http-server (work-stealing pool): port=" << cfg.port
-            << " threads=" << cfg.threads << "\n";
-  return 0;
+  try {
+    serve(port, threads);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "server: %s\n", e.what());
+    return 1;
+  }
 }
