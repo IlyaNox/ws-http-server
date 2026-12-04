@@ -262,3 +262,11 @@ TEST(ApiConcurrent, IncrementEndpointIsExact) {
   EXPECT_EQ(failures.load(), 0);
   EXPECT_EQ(s.get(id)->value, kThreads * kIters);
 }
+
+TEST(ApiItems, IncrementOverflowPreservesItem) {
+  Store store;
+  auto item = store.create("max", INT64_MAX);
+  EXPECT_EQ(call(store, "POST", item_path(item.id) + "/increment", R"({"delta":1})").status, 400);
+  EXPECT_EQ(store.get(item.id)->value, INT64_MAX);
+  EXPECT_EQ(store.get(item.id)->version, 1u);
+}
