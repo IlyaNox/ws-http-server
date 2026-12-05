@@ -65,7 +65,7 @@ cmake -B build-asan -DBUILD_TESTING=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,und
 cmake --build build-asan -j && ctest --test-dir build-asan --output-on-failure
 ```
 
-Сценарии wrk, измерения и график приведены в [PERF.md](PERF.md).
+Оценка производительности приведена в [PERF.md](PERF.md).
 
 ## Команда
 
