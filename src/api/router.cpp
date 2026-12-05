@@ -5,6 +5,7 @@
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -257,6 +258,8 @@ http::Response route(const http::Request& req, Store& store) {
 http::Response handle(const http::Request& req, Store& store) {
   try {
     return route(req, store);
+  } catch (const std::overflow_error& e) {
+    return error_response(400, e.what(), req.keep_alive);
   } catch (...) {
     return error_response(500, "internal error", req.keep_alive);
   }

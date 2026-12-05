@@ -29,6 +29,7 @@ std::string_view reason_phrase(int status) {
 
 std::string serialize(const Response& r) {
   std::string out;
+  out.reserve(112 + r.body.size());
   out += "HTTP/1.1 ";
   out += std::to_string(r.status);
   out += ' ';
